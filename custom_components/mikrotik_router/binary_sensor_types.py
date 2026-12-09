@@ -117,6 +117,19 @@ DEVICE_ATTRIBUTES_NETWATCH = [
     "http-codes",
     "status",
     "comment",
+    "since",
+    "done-tests",
+    "failed-tests",
+    "loss-percent",
+    "rtt-avg",
+    "rtt-min",
+    "rtt-max",
+    "rtt-jitter",
+    "tcp-connect-time",
+    "http-resp-time",
+    "http-status-code",
+    "resolve-time",
+    "ip",
 ]
 
 

@@ -40,6 +40,7 @@ async def async_setup_entry(
         "MikrotikSensor": MikrotikSensor,
         "MikrotikInterfaceTrafficSensor": MikrotikInterfaceTrafficSensor,
         "MikrotikClientTrafficSensor": MikrotikClientTrafficSensor,
+        "MikrotikNetwatchSensor": MikrotikNetwatchSensor,
     }
     await async_add_entities(
         hass,
@@ -126,3 +127,16 @@ class MikrotikClientTrafficSensor(MikrotikSensor):
     def custom_name(self) -> str:
         """Return the name for this entity"""
         return f"{self.entity_description.name}"
+
+
+# ---------------------------
+#   MikrotikNetwatchSensor
+# ---------------------------
+class MikrotikNetwatchSensor(MikrotikSensor):
+    """Define a Mikrotik Netwatch ICMP measurement sensor."""
+
+    @property
+    def custom_name(self) -> str:
+        """Return the name for this entity"""
+        base = self._data.get("comment") or self._data["host"]
+        return f"{base} {self.entity_description.name}"

@@ -33,6 +33,51 @@ def format_value(res):
 
 
 # ---------------------------
+#   parse_routeros_duration_ms
+# ---------------------------
+_DURATION_UNITS_MS = {
+    "w": 604_800_000.0,
+    "d": 86_400_000.0,
+    "h": 3_600_000.0,
+    "m": 60_000.0,
+    "s": 1_000.0,
+    "ms": 1.0,
+    "us": 0.001,
+    "ns": 0.000001,
+}
+_DURATION_PART = re.compile(r"(\d+(?:\.\d+)?)(ms|us|ns|w|d|h|m|s)")
+_DURATION_FULL = re.compile(r"(?:\d+(?:\.\d+)?(?:ms|us|ns|w|d|h|m|s))+")
+_DURATION_CLOCK = re.compile(r"(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)")
+
+
+def parse_routeros_duration_ms(value) -> float | None:
+    """Convert a RouterOS duration (e.g. '1ms288us', '1s5ms', '00:00:01.5') to milliseconds."""
+    if value is None or isinstance(value, bool):
+        return None
+
+    if isinstance(value, (int, float)):
+        return round(float(value), 3)
+
+    value = str(value).strip()
+    if not value:
+        return None
+
+    if _DURATION_FULL.fullmatch(value):
+        total = sum(
+            float(number) * _DURATION_UNITS_MS[unit]
+            for number, unit in _DURATION_PART.findall(value)
+        )
+        return round(total, 3)
+
+    if match := _DURATION_CLOCK.fullmatch(value):
+        hours, minutes, seconds = match.groups()
+        total = (int(hours or 0) * 3600 + int(minutes) * 60 + float(seconds)) * 1000
+        return round(total, 3)
+
+    return None
+
+
+# ---------------------------
 #   normalize_routeros_version
 # ---------------------------
 def normalize_routeros_version(version: str) -> str:

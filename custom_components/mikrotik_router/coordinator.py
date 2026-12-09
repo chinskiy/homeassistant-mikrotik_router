@@ -21,7 +21,7 @@ from homeassistant.helpers import entity_registry
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util.dt import utcnow
 
-from .helper import parse_routeros_major_minor
+from .helper import parse_routeros_duration_ms, parse_routeros_major_minor
 
 
 from homeassistant.const import (
@@ -73,6 +73,16 @@ from .apiparser import parse_api
 from .mikrotikapi import MikrotikAPI
 
 _LOGGER = logging.getLogger(__name__)
+
+NETWATCH_DURATION_FIELDS = (
+    "rtt-avg",
+    "rtt-min",
+    "rtt-max",
+    "rtt-jitter",
+    "tcp-connect-time",
+    "http-resp-time",
+    "resolve-time",
+)
 
 DEFAULT_TIME_ZONE = None
 
@@ -1450,8 +1460,21 @@ class MikrotikCoordinator(DataUpdateCoordinator[None]):
                     "type": "bool",
                     "reverse": True,
                 },
+                {"name": "since", "default": None},
+                {"name": "done-tests", "default": None},
+                {"name": "failed-tests", "default": None},
+                {"name": "loss-percent", "default": None},
+                {"name": "http-status-code", "default": None},
+                {"name": "ip", "default": None},
+                *({"name": name, "default": None} for name in NETWATCH_DURATION_FIELDS),
             ],
         )
+
+        for netwatch in self.ds["netwatch"].values():
+            for duration_field in NETWATCH_DURATION_FIELDS:
+                netwatch[duration_field] = parse_routeros_duration_ms(
+                    netwatch.get(duration_field)
+                )
 
     # ---------------------------
     #   get_system_routerboard
