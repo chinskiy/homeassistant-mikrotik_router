@@ -13,7 +13,9 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
+    UnitOfTime,
     UnitOfTemperature,
     UnitOfDataRate,
     UnitOfInformation,
@@ -131,7 +133,23 @@ class MikrotikSensorEntityDescription(SensorEntityDescription):
     data_uid: str | None = None
     data_reference: str | None = None
     data_attributes_list: List = field(default_factory=lambda: [])
+    netwatch_types: tuple[str, ...] = ()
     func: str = "MikrotikSensor"
+
+
+_NW_ICMP = ("icmp",)
+_NW_TCP = ("tcp-conn", "http-get", "https-get")
+_NW_HTTP = ("http-get", "https-get")
+_NW_DNS = ("dns",)
+# icon, unit, display precision, device class, state class, entity category
+_NW_DURATION = (
+    "mdi:timer-outline",
+    UnitOfTime.MILLISECONDS,
+    2,
+    SensorDeviceClass.DURATION,
+    SensorStateClass.MEASUREMENT,
+    None,
+)
 
 
 SENSOR_TYPES: tuple[MikrotikSensorEntityDescription, ...] = (
@@ -757,6 +775,88 @@ SENSOR_TYPES: tuple[MikrotikSensorEntityDescription, ...] = (
         data_name="name",
         data_uid="name",
         data_reference="name",
+    ),
+    *(
+        MikrotikSensorEntityDescription(
+            key=f"netwatch_{nw_field.replace('-', '_')}",
+            name=nw_name,
+            icon=nw_icon,
+            native_unit_of_measurement=nw_unit,
+            suggested_display_precision=nw_precision,
+            device_class=nw_device_class,
+            state_class=nw_state_class,
+            entity_category=nw_category,
+            entity_registry_enabled_default=nw_enabled,
+            ha_group="Netwatch",
+            ha_connection=DOMAIN,
+            ha_connection_value="Netwatch",
+            data_path="netwatch",
+            data_attribute=nw_field,
+            data_name="host",
+            data_uid="host",
+            data_reference="host",
+            netwatch_types=nw_types,
+            func="MikrotikNetwatchSensor",
+        )
+        for (
+            nw_field,
+            nw_name,
+            nw_types,
+            nw_enabled,
+            nw_icon,
+            nw_unit,
+            nw_precision,
+            nw_device_class,
+            nw_state_class,
+            nw_category,
+        ) in (
+            # ICMP
+            ("rtt-avg", "RTT avg", _NW_ICMP, True, *_NW_DURATION),
+            ("rtt-min", "RTT min", _NW_ICMP, False, *_NW_DURATION),
+            ("rtt-max", "RTT max", _NW_ICMP, False, *_NW_DURATION),
+            ("rtt-jitter", "RTT jitter", _NW_ICMP, False, *_NW_DURATION),
+            (
+                "loss-percent",
+                "Packet loss",
+                _NW_ICMP,
+                True,
+                "mdi:lan-disconnect",
+                PERCENTAGE,
+                0,
+                None,
+                SensorStateClass.MEASUREMENT,
+                None,
+            ),
+            # TCP / HTTP(S)
+            ("tcp-connect-time", "TCP connect time", _NW_TCP, True, *_NW_DURATION),
+            ("http-resp-time", "HTTP response time", _NW_HTTP, True, *_NW_DURATION),
+            (
+                "http-status-code",
+                "HTTP status code",
+                _NW_HTTP,
+                True,
+                "mdi:web-check",
+                None,
+                None,
+                None,
+                None,
+                EntityCategory.DIAGNOSTIC,
+            ),
+            # DNS
+            ("resolve-time", "Resolve time", _NW_DNS, True, *_NW_DURATION),
+            (
+                "ip",
+                "Resolved IP",
+                _NW_DNS,
+                True,
+                "mdi:dns",
+                None,
+                None,
+                None,
+                None,
+                EntityCategory.DIAGNOSTIC,
+            ),
+        )
     ),
 )
 

@@ -80,6 +80,13 @@ def _skip_sensor(config_entry, entity_description, data, uid) -> bool:
     ):
         return True
 
+    # Netwatch measurements exist only for the probe types that report them
+    if (
+        entity_description.func == "MikrotikNetwatchSensor"
+        and data[uid].get("type") not in entity_description.netwatch_types
+    ):
+        return True
+
     # Device Tracker
     if (
         # Skip if host tracking is disabled

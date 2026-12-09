@@ -109,6 +109,17 @@ Track availability of all network devices. All devices visible to Mikrotik devic
 ## Netwatch Tracking
 Track netwatch status.
 
+Netwatch probes also expose measurement sensors, depending on the probe type:
+
+| Probe type | Sensors |
+|---|---|
+| `icmp` | RTT avg, Packet loss (RTT min, max and jitter are disabled by default) |
+| `tcp-conn` | TCP connect time |
+| `http-get`, `https-get` | HTTP response time, TCP connect time, HTTP status code |
+| `dns` | Resolve time, Resolved IP |
+
+Times are reported in milliseconds. The same values, plus `since`, `done-tests` and `failed-tests`, are available as attributes of the Netwatch binary sensor.
+
 ![Netwatch](https://raw.githubusercontent.com/tomaae/homeassistant-mikrotik_router/master/docs/assets/images/ui/netwatch_tracker.png)
 
 ## Scripts
